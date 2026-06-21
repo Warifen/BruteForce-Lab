@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Northwind OS — Portail interne</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+
+    <div class="monitor">
+        <div>
+            <div class="brand">
+                <span class="mark">▣</span>
+                <span class="name">NORTHWIND OS</span>
+            </div>
+            <div class="sub">network-operations.internal — node 04</div>
+
+            <div class="status-grid">
+                <div class="status-cell">
+                    <div class="label">Tentatives de connexion</div>
+                    <div class="value alert" id="stat-attempts">{{ total_attempts }}</div>
+                </div>
+                <div class="status-cell">
+                    <div class="label">Disponibilite</div>
+                    <div class="value live" id="stat-uptime">{{ uptime }}</div>
+                </div>
+                <div class="status-cell">
+                    <div class="label">Protection brute-force</div>
+                    <div class="value" style="color:#ff6b6b">DESACTIVEE</div>
+                </div>
+                <div class="status-cell">
+                    <div class="label">Comptes actifs</div>
+                    <div class="value">2</div>
+                </div>
+            </div>
+
+            <div class="pulse-row">
+                <span class="dot"></span> supervision en temps reel
+            </div>
+        </div>
+
+        <div class="footnote">
+            ENV: lab pedagogique · acces autorise uniquement<br>
+            ce systeme journalise toutes les tentatives a des fins d'apprentissage.
+        </div>
+    </div>
+
+    <div class="formside">
+        <div class="card">
+            <h1>Authentification requise</h1>
+            <div class="hint">Acces reserve au personnel habilite.</div>
+
+            {% if error %}
+                <div class="error-banner">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                <div class="field">
+                    <label for="username">Identifiant</label>
+                    <input type="text" id="username" name="username" autocomplete="off" required>
+                </div>
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="submit">Se connecter</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Met a jour les compteurs sans recharger la page
+    setInterval(() => {
+        fetch("/api/stats").then(r => r.json()).then(d => {
+            document.getElementById("stat-attempts").textContent = d.total_attempts;
+            document.getElementById("stat-uptime").textContent = d.uptime;
+        }).catch(() => {});
+    }, 2000);
+</script>
+</body>
+</html>
